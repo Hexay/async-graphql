@@ -26,6 +26,7 @@ pub fn parse_query_string(input: &str) -> Result<Request, ParseRequestError> {
     struct RequestSerde {
         #[serde(default)]
         pub query: String,
+        #[serde(rename = "operationName", alias = "operation_name")]
         pub operation_name: Option<String>,
         pub variables: Option<String>,
         pub extensions: Option<String>,
@@ -150,5 +151,10 @@ mod tests {
             request.variables,
             Variables::from_value(value!({ "a" : 10 }))
         );
+
+        for name in ["operationName", "operation_name"] {
+            let request = parse_query_string(&format!("query={{a}}&{name}=B")).unwrap();
+            assert_eq!(request.operation_name.as_deref(), Some("B"));
+        }
     }
 }
